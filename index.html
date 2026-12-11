@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aguaje Download | Descargador Universal de Videos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .contenedor {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        h1 { font-size: 2.2rem; margin-bottom: 10px; color: #38bdf8; }
+        .subtitulo { color: #94a3b8; margin-bottom: 30px; }
+        .caja-busqueda { display: flex; gap: 10px; margin-bottom: 25px; }
+        input {
+            flex: 1; padding: 15px; border-radius: 12px;
+            border: 1px solid #334155; background: #0f172a;
+            color: white; font-size: 1rem; outline: none;
+        }
+        input:focus { border-color: #38bdf8; }
+        button {
+            background: #38bdf8; color: #0f172a; border: none;
+            padding: 15px 25px; border-radius: 12px;
+            font-weight: 800; cursor: pointer; transition: 0.3s;
+        }
+        button:hover { background: #7dd3fc; }
+        .oculto { display: none !important; }
+        .error {
+            background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444;
+            color: #fca5a5; padding: 12px; border-radius: 10px; margin-top: 15px;
+        }
+        .tarjeta-resultado {
+            margin-top: 25px; background: #0f172a; border-radius: 15px;
+            overflow: hidden; text-align: left; border: 1px solid #334155;
+        }
+        .tarjeta-resultado img { width: 100%; max-height: 280px; object-fit: cover; }
+        .info { padding: 20px; }
+        .badge { background: #6366f1; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .info h3 { margin: 12px 0 20px; font-size: 1.1rem; }
+        .btn-descarga {
+            display: block; text-align: center; background: #22c55e;
+            color: #052e16; padding: 14px; border-radius: 10px;
+            text-decoration: none; font-weight: 800;
+        }
+        @media (max-width: 550px) { .caja-busqueda { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>⚡ Aguaje Download</h1>
+        <p class="subtitulo">Pega el enlace de TikTok, Instagram, Facebook o YouTube</p>
+
+        <div class="caja-busqueda">
+            <input type="text" id="urlInput" placeholder="https://tiktok.com...">
+            <button id="btnBuscar" onclick="procesarVideo()">Obtener Video</button>
+        </div>
+
+        <div id="cargando" class="oculto">⏳ Procesando video, espera un momento (puede tardar 40 seg si el servidor estaba dormido)...</div>
+        <div id="error" class="error oculto"></div>
+
+        <div id="resultado" class="tarjeta-resultado oculto">
+            <img id="miniatura" src="" alt="Vista previa">
+            <div class="info">
+                <span id="etiquetaRed" class="badge">Red Social</span>
+                <h3 id="tituloVideo">Título del video</h3>
+                <a id="btnDescargarFinal" href="#" target="_blank" download class="btn-descarga">⬇️ Descargar MP4</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const URL_API = "https://aguajedowload.onrender.com";
+
+        async function procesarVideo() {
+            const url = document.getElementById("urlInput").value.trim();
+            const cargando = document.getElementById("cargando");
+            const errorDiv = document.getElementById("error");
+            const resultadoDiv = document.getElementById("resultado");
+
+            if (!url) {
+                mostrarError("Por favor, pega un enlace válido primero.");
+                return;
+            }
+
+            errorDiv.classList.add("oculto");
+            resultadoDiv.classList.add("oculto");
+            cargando.classList.remove("oculto");
+
+            try {
+                const respuesta = await fetch(`${URL_API}/descargar?url=${encodeURIComponent(url)}`);
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(datos.detail || "No se pudo obtener el video.");
+                }
+
+                document.getElementById("miniatura").src = datos.miniatura;
+                document.getElementById("etiquetaRed").textContent = datos.plataforma;
+                document.getElementById("tituloVideo").textContent = datos.titulo;
+                document.getElementById("btnDescargarFinal").href = datos.enlace_descarga;
+
+                resultadoDiv.classList.remove("oculto");
+            } catch (err) {
+                mostrarError(err.message || "Error al conectar con el servidor. Intenta de nuevo en unos segundos.");
+            } finally {
+                cargando.classList.add("oculto");
+            }
+        }
+
+        function mostrarError(mensaje) {
+            const errorDiv = document.getElementById("error");
+            errorDiv.textContent = mensaje;
+            errorDiv.classList.remove("oculto");
+        }
+    </script>
+</body>
+</html>
